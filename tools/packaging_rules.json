@@ -1,0 +1,36 @@
+{
+  "shellFiles": [
+    "index.html",
+    "app.css",
+    "app.js",
+    "shell.js",
+    "safe.js",
+    "transport.js",
+    "registry.js",
+    "prefs.js"
+  ],
+  "swTemplate": "sw.template.js",
+  "versionFile": "version.json",
+  "allowedIconPrefix": "icons/",
+  "allowedCapabilities": ["nav", "filters", "list", "detail", "refresh"],
+  "privatePackRoots": ["packs/private"],
+  "forbiddenIdentifiers": [
+    "family radar",
+    "family-radar",
+    "family_portal",
+    "family-portal",
+    "family_api_dev_token",
+    "family_lead_client_ids",
+    "photo radar",
+    "photo_leads",
+    "lead_safety",
+    "lead_extract",
+    "scanner_incidents",
+    "scanner_rules",
+    "weather_rules",
+    "weather_alerts",
+    "hcso",
+    "pasco",
+    "hillsborough"
+  ]
+}

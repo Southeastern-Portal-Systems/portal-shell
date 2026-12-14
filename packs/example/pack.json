@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "example",
+  "version": "1.0.0",
+  "brand": {
+    "name": "Example Portal",
+    "shortName": "Example",
+    "title": "Example Portal",
+    "description": "Niche-free starter pack for the portal shell.",
+    "themeColor": "#14181d",
+    "backgroundColor": "#14181d",
+    "themeDefault": "dark",
+    "lang": "en-US",
+    "dir": "ltr",
+    "categories": ["productivity"],
+    "icons": [
+      {
+        "src": "icons/icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/maskable-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+      }
+    ]
+  },
+  "auth": {
+    "tokenKey": "examplePortal.devToken",
+    "profileKey": "examplePortal.devProfile",
+    "tokenHeader": "X-Example-Dev-Token",
+    "profileHeader": "X-Example-Profile"
+  },
+  "modules": [
+    {
+      "id": "updates",
+      "enabled": true,
+      "label": "Updates",
+      "entry": "modules/updates.js",
+      "capabilities": ["nav", "filters", "list", "detail", "refresh"]
+    }
+  ],
+  "sources": [],
+  "taxonomy": {
+    "schemaVersion": 1,
+    "categories": []
+  },
+  "prompts": [],
+  "ranking": {
+    "defaultSort": "newest",
+    "tieBreaker": "id"
+  },
+  "policy": {
+    "rendering": "text-only",
+    "retentionDays": 30
+  },
+  "notifications": {
+    "channels": [],
+    "maxPerDay": 0
+  }
+}

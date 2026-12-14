@@ -1,0 +1,2 @@
+# The shell build/preview tools use the Python standard library only.
+# Runtime dependencies are added by a client deployment's backend.

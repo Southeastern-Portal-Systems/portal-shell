@@ -1,0 +1,30 @@
+# Virtualenv and Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build output, private packs, and local artifacts
+dist/
+packs/private/
+node_modules/
+.env
+.env.*
+!.env.example
+ROADMAP.md
+AGENTS.md
+docs/handoffs/
+docs/roadmaps/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

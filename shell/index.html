@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Portal</title>
+  <meta name="description" content="Installable portal shell.">
+  <meta name="theme-color" content="#14181d">
+  <meta name="color-scheme" content="dark light">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-pane="list">
+  <header class="titlebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span id="brand-name" class="brand-name">Portal</span>
+    </div>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Sections"></nav>
+    <div class="titlebar-actions">
+      <span id="api-status" class="status-chip" data-state="unknown" title="API status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="api-status-text">Connecting</span>
+      </span>
+      <button id="install-btn" type="button" class="text-button" hidden>Install app</button>
+      <button id="settings-btn" type="button" class="icon-button" aria-label="Settings"
+              title="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.54h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.46 9v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace" role="tabpanel" aria-live="polite">
+    <aside class="rail" aria-label="List">
+      <div class="rail-head">
+        <h1 id="view-title" class="view-title">Portal</h1>
+        <span id="view-count" class="view-count" aria-live="polite">0</span>
+      </div>
+      <div id="filters-slot" class="filters-slot"></div>
+      <div class="rail-scroll">
+        <div id="list-slot" class="list" role="list" aria-busy="false"></div>
+      </div>
+      <div class="rail-foot">
+        <span id="rail-profile" class="rail-profile">Not signed in</span>
+        <span id="rail-sync" class="rail-sync">Idle</span>
+      </div>
+    </aside>
+
+    <section class="detail" aria-label="Detail">
+      <button id="back-btn" type="button" class="back-button" hidden>
+        <span aria-hidden="true">←</span> Back to list
+      </button>
+      <div id="detail-empty" class="detail-empty">
+        <div class="empty-mark" aria-hidden="true"></div>
+        <h2 id="detail-empty-title">Select an item</h2>
+        <p id="detail-empty-body">Choose an item from the list to see its details.</p>
+      </div>
+      <article id="detail-body" class="detail-body" hidden></article>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-identity" class="status-identity">Not signed in</span>
+    <span id="status-message" class="status-message" role="status" aria-live="polite"></span>
+    <span id="status-mode" class="status-mode">PWA</span>
+  </footer>
+
+  <dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+    <form method="dialog" class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="submit" class="icon-button" aria-label="Close settings" value="close">✕</button>
+    </form>
+    <div class="sheet-body">
+      <section class="sheet-section">
+        <h3>Session</h3>
+        <p class="line"><strong id="identity-name">Not signed in</strong>
+          <span id="identity-detail" class="muted"></span></p>
+        <p class="line muted" id="identity-source">Not signed in</p>
+        <label class="field">
+          <span>Theme</span>
+          <select id="theme-select">
+            <option value="dark">Dark graphite</option>
+            <option value="light">Warm paper</option>
+          </select>
+        </label>
+      </section>
+
+      <section id="dev-panel" class="sheet-section" hidden>
+        <h3>Local development</h3>
+        <p class="muted small">Loopback only. The dev token is remembered in this
+          browser on a loopback origin so it survives a relaunch; the server still
+          checks it against its own token and trusted network rules.</p>
+        <label class="field">
+          <span>Dev token</span>
+          <input id="dev-token" type="password" autocomplete="off" spellcheck="false"
+                 placeholder="Development token">
+        </label>
+        <div class="row">
+          <button id="dev-apply" type="button" class="primary-button">Apply and reload</button>
+          <button id="dev-clear" type="button" class="text-button">Clear</button>
+        </div>
+      </section>
+
+      <section class="sheet-section">
+        <h3>Privacy</h3>
+        <p class="muted small">The shell has no analytics, trackers, or third-party
+          embeds. Content and account data stay in this deployment's own services.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">This portal needs JavaScript to load its modules.</p></noscript>
+</body>
+</html>
