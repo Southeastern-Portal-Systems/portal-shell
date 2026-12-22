@@ -34,7 +34,7 @@ def test_build_example_pack_produces_allowlisted_bundle_and_generated_pwa_files(
 ) -> None:
     out_dir = tmp_path / "out"
     summary = build_client.build_pack(PACK, out_dir)
-    assert summary["cacheVersion"] == "portal-shell-v1-example-1.0.0"
+    assert summary["cacheVersion"] == "portal-shell-v2-example-1.0.0"
     expected = {
         "app.css",
         "app.js",
@@ -84,7 +84,7 @@ def test_build_example_pack_produces_allowlisted_bundle_and_generated_pwa_files(
     )
 
     sw_text = (out_dir / "sw.js").read_text(encoding="utf-8")
-    assert 'const VERSION = "portal-shell-v1-example-1.0.0";' in sw_text
+    assert 'const VERSION = "portal-shell-v2-example-1.0.0";' in sw_text
     assert 'const APP_NAME = "Example Portal";' in sw_text
     assert 'const PACK_ID = "example";' in sw_text
     assert '"/app/modules/updates.js"' in sw_text
@@ -95,7 +95,7 @@ def test_build_example_pack_produces_allowlisted_bundle_and_generated_pwa_files(
     assert "http://" not in sw_text and "https://" not in sw_text
 
     for path in out_dir.rglob("*"):
-        if not path.is_file():
+        if not path.is_file() or path.name == build_client.BUILD_MARKER:
             continue
         assert path.suffix == ".png" or path.suffix in {
             ".html",
@@ -277,3 +277,43 @@ def test_output_cannot_overwrite_shell_or_pack(tmp_path: Path) -> None:
         build_client.build_pack(PACK, SHELL / "dist-tmp")
     assert not (PACK / "dist-tmp").exists()
     assert not (SHELL / "dist-tmp").exists()
+
+
+def test_output_refuses_unrelated_existing_directory_or_file(tmp_path: Path) -> None:
+    unrelated = tmp_path / "unrelated"
+    unrelated.mkdir()
+    sentinel = unrelated / "keep.txt"
+    sentinel.write_text("do not delete\n", encoding="utf-8")
+
+    with pytest.raises(build_client.BuildError, match="refusing to replace"):
+        build_client.build_pack(PACK, unrelated)
+
+    assert sentinel.read_text(encoding="utf-8") == "do not delete\n"
+
+    existing_file = tmp_path / "not-a-dir"
+    existing_file.write_text("keep me\n", encoding="utf-8")
+    with pytest.raises(build_client.BuildError, match="not a directory"):
+        build_client.build_pack(PACK, existing_file)
+    assert existing_file.read_text(encoding="utf-8") == "keep me\n"
+
+
+def test_output_replaces_empty_marked_and_project_dist_directories(tmp_path: Path) -> None:
+    empty_dir = tmp_path / "empty"
+    empty_dir.mkdir()
+    summary = build_client.build_pack(PACK, empty_dir)
+    assert summary["cacheVersion"] == "portal-shell-v2-example-1.0.0"
+    assert (empty_dir / build_client.BUILD_MARKER).is_file()
+    assert build_client.BUILD_MARKER not in summary["files"]
+
+    stale = empty_dir / "stale.txt"
+    stale.write_text("old output\n", encoding="utf-8")
+    build_client.build_pack(PACK, empty_dir)
+    assert not stale.exists()
+
+    dist_root = tmp_path / "project"
+    client_dir = dist_root / "dist" / "example"
+    client_dir.mkdir(parents=True)
+    (client_dir / "stale.txt").write_text("old output\n", encoding="utf-8")
+    build_client._prepare_out_dir(client_dir, project_root=dist_root)
+    assert not (client_dir / "stale.txt").exists()
+    assert (client_dir / build_client.BUILD_MARKER).is_file()

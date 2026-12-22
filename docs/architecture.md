@@ -42,7 +42,7 @@ pack supplies brand, auth header names, enabled modules, and module entries.
 | `shell/safe.js` | Text-only `el`, safe attribute/URL validation, clear/setText | `tests/js/safe.test.mjs` |
 | `shell/transport.js` | Relative `/v1/*` validation, same-origin fetch, auth headers, ETag/304, JSON errors, loopback dev-auth store | `tests/js/transport.test.mjs` |
 | `shell/prefs.js` | Namespaced UI preferences with blocked-storage fallback | `tests/js/shell.test.mjs` |
-| `shell/sw.template.js` | Precache with `cache: "reload"`, network-only `/v1/*`, push deep-link validation | `tests/test_shell_static.py`, `tests/test_build_packaging.py` |
+| `shell/sw.template.js` | Precache with `cache: "reload"`, network-only `/v1/*`, guarded `/app/` navigation caching, push deep-link validation | `tests/test_shell_static.py`, `tests/test_build_packaging.py` |
 | `shell/version.json` | Shell cache version component | `tests/test_shell_static.py` |
 | `packs/example/pack.json` | Example pack manifest: brand, auth, enabled module, pack declarations | `tests/test_shell_static.py`, `tests/test_build_packaging.py` |
 | `packs/example/modules/updates.js` | Example niche-free list/filter/detail module | `tests/js/registry.test.mjs`, `tests/js/shell.test.mjs` |
@@ -88,7 +88,9 @@ before copying anything. Build output is:
 
 The build fails on private pack roots (`packs/private/`), forbidden private
 identifiers, external URLs, missing/invalid manifest fields, traversal paths,
-missing module entries, and unsafe output locations. `dist/` is local output and
+missing module entries, and unsafe output locations. Existing output directories
+outside `dist/` are replaced only when empty or marked as portal-shell build
+output; unrelated directories and files are refused. `dist/` is local output and
 never committed.
 
 ## Not yet built

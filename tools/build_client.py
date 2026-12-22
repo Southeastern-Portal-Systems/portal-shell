@@ -30,6 +30,7 @@ STORAGE_KEY_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 ICON_RE = re.compile(r"^icons/[a-z0-9][a-z0-9._-]*\.png$")
 MODULE_ENTRY_RE = re.compile(r"^modules/[a-z0-9][a-z0-9._/-]*\.js$")
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".webmanifest"}
+BUILD_MARKER = ".portal-shell-build"
 
 
 class BuildError(Exception):
@@ -258,6 +259,32 @@ def _read_json(path: Path, label: str) -> Any:
         raise BuildError(f"{label} is not valid JSON: {error}") from error
 
 
+def _output_files(out_dir: Path) -> list[str]:
+    return sorted(
+        path.relative_to(out_dir).as_posix()
+        for path in out_dir.rglob("*")
+        if path.is_file() and path.relative_to(out_dir).as_posix() != BUILD_MARKER
+    )
+
+
+def _prepare_out_dir(out_dir: Path, project_root: Path = PROJECT_ROOT) -> None:
+    if out_dir.exists():
+        if not out_dir.is_dir():
+            raise BuildError("output path exists and is not a directory")
+        dist_root = (Path(project_root) / "dist").resolve()
+        dedicated = dist_root in out_dir.parents
+        empty = not any(out_dir.iterdir())
+        marked = (out_dir / BUILD_MARKER).is_file()
+        if not (dedicated or empty or marked):
+            raise BuildError(
+                "refusing to replace an existing directory outside dist/ that is neither "
+                "empty nor marked as portal-shell build output"
+            )
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / BUILD_MARKER).write_text("portal-shell build output\n", encoding="utf-8")
+
+
 def build_pack(
     pack_dir: Path,
     out_dir: Path,
@@ -275,12 +302,7 @@ def build_pack(
     for protected in (shell_dir, pack_dir):
         if out_dir == protected or out_dir in protected.parents or protected in out_dir.parents:
             raise BuildError("output directory must be separate from the shell and pack")
-    if out_dir.exists():
-        if out_dir.is_dir():
-            shutil.rmtree(out_dir)
-        else:
-            out_dir.unlink()
-    out_dir.mkdir(parents=True, exist_ok=True)
+    _prepare_out_dir(out_dir)
 
     pack_path = pack_dir / "pack.json"
     if not pack_path.is_file():
@@ -366,9 +388,7 @@ def build_pack(
         raise BuildError("shell version file must declare a safe cache version")
     cache_version = f"{shell_version}-{pack['id']}-{pack['version']}"
 
-    output_files = sorted(
-        path.relative_to(out_dir).as_posix() for path in out_dir.rglob("*") if path.is_file()
-    )
+    output_files = _output_files(out_dir)
     precache_paths = ["/app/"] + [
         f"/app/{relative}" for relative in output_files if not relative.endswith("sw.js")
     ]
@@ -389,13 +409,13 @@ def build_pack(
         if not path.is_file():
             continue
         relative = path.relative_to(out_dir).as_posix()
+        if relative == BUILD_MARKER:
+            continue
         if path.suffix in TEXT_SUFFIXES or path.name.endswith(".webmanifest"):
             _check_text(relative, path.read_text(encoding="utf-8"), rules)
             scanned.append(relative)
 
-    final_files = sorted(
-        path.relative_to(out_dir).as_posix() for path in out_dir.rglob("*") if path.is_file()
-    )
+    final_files = _output_files(out_dir)
     return {
         "out_dir": str(out_dir),
         "cacheVersion": cache_version,

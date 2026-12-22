@@ -45,15 +45,22 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (isPrivate(url.pathname)) return;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && url.pathname.startsWith("/app/")) {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(VERSION).then((cache) => cache.put("/app/", copy));
+      (async () => {
+        try {
+          const response = await fetch(request);
+          if (response.ok) {
+            const copy = response.clone();
+            const cache = await caches.open(VERSION);
+            await cache.put("/app/", copy);
+          }
           return response;
-        })
-        .catch(() => caches.match("/app/")),
+        } catch {
+          const cached = await caches.match("/app/");
+          return cached || Response.error();
+        }
+      })(),
     );
     return;
   }

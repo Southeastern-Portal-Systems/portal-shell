@@ -38,6 +38,8 @@ CONTENT_TYPES = {
     ".svg": "image/svg+xml",
 }
 
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
 DEMO_ITEMS = [
     {
         "id": "item-1",
@@ -205,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
         "--demo", action="store_true", help="provide a generic /v1/items demo fixture"
     )
     args = parser.parse_args(argv)
+    if args.host not in LOOPBACK_HOSTS:
+        raise SystemExit(f"--host must be a loopback address ({', '.join(sorted(LOOPBACK_HOSTS))})")
     dist_dir = Path(args.dist).resolve()
     if not (dist_dir / "index.html").is_file():
         raise SystemExit(f"dist directory has no index.html: {dist_dir}")

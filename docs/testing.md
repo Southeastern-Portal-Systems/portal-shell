@@ -15,8 +15,9 @@ runner with a tiny local DOM fake (no npm dependencies).
 | Build the example client | `py tools\build_client.py --pack packs\example --out dist\example` |
 | Preview the built client | `py tools\serve.py --dist dist\example --port 8099 --demo` |
 
-Expected current baseline (2026-12-14): **34 Python tests passed**, **22 Node
-tests passed**. No database, network, or GUI dependency is required.
+Expected current baseline (2026-12-22): **37 Python tests passed**, **22 Node
+tests passed**. No database, network, or GUI dependency is required. CI runs the
+Python lint checks, JS syntax checks, both suites, and the example client build.
 
 ## What each layer proves
 
@@ -52,10 +53,12 @@ tests passed**. No database, network, or GUI dependency is required.
 - **Packaging:** exact allowlist output; generated manifest/SW fields; disabled
   and unreferenced files are never copied; pack icon override; invalid manifest
   mutations fail; forbidden private identifiers and external URLs fail; private
-  pack root rejected; output cannot overwrite shell/pack.
+  pack root rejected; output cannot overwrite shell/pack; unrelated existing
+  directories and files are refused while empty, marked, and `dist/` output
+  directories are replaced.
 - **Preview server:** security headers/CSP, no-cache HTML/JS/manifest, static
-  traversal rejected, demo fixture sorting/pagination/detail/404, and non-demo
-  mode returns 404 for `/v1/*`.
+  traversal rejected, demo fixture sorting/pagination/detail/404, non-demo mode
+  returns 404 for `/v1/*`, and non-loopback `--host` values are rejected.
 
 ## Manual checks
 
@@ -64,7 +67,7 @@ tests passed**. No database, network, or GUI dependency is required.
 2. Click a list row, confirm the detail view appears without the list jumping;
    switch sort and confirm the refresh; switch theme in Settings.
 3. Use DevTools Application → Service Workers/Manifest on loopback to confirm
-   the generated version is `portal-shell-v1-example-1.0.0` and the manifest
+   the generated version is `portal-shell-v2-example-1.0.0` and the manifest
    matches `packs/example/pack.json`.
 4. Installed-PWA behavior (install prompt, offline reload, push notification
    click) still needs a real browser/device pass; Node tests only cover the

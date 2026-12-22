@@ -8,6 +8,8 @@ import threading
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
+import pytest
+
 from tools import build_client, serve
 
 
@@ -50,7 +52,7 @@ def test_preview_server_serves_shell_with_headers_and_demo_api(tmp_path: Path) -
         assert status == 200
         assert "javascript" in headers["content-type"]
         assert headers["cache-control"] == "no-cache"
-        assert b"portal-shell-v1-example-1.0.0" in body
+        assert b"portal-shell-v2-example-1.0.0" in body
 
         status, headers, _ = _request(port, "/app/manifest.webmanifest")
         assert status == 200
@@ -89,6 +91,13 @@ def test_preview_server_serves_shell_with_headers_and_demo_api(tmp_path: Path) -
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_preview_server_rejects_non_loopback_host_bindings(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="loopback"):
+        serve.main(["--dist", str(tmp_path), "--host", "0.0.0.0"])
+    with pytest.raises(SystemExit, match="loopback"):
+        serve.main(["--dist", str(tmp_path), "--host", "192.168.1.10"])
 
 
 def test_preview_server_without_demo_does_not_invent_api_data(tmp_path: Path) -> None:

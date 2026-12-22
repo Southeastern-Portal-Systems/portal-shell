@@ -103,6 +103,9 @@ def test_service_worker_template_contract() -> None:
     assert "const PRECACHE = PRECACHE_PATHS.map" in body
     assert 'pathname.startsWith("/v1/")' in body
     assert 'pathname.startsWith("/healthz")' in body
+    assert 'request.mode === "navigate" && url.pathname.startsWith("/app/")' in body
+    assert "if (response.ok)" in body
+    assert 'await cache.put("/app/", copy)' in body
     assert "notificationclick" in body
     assert "safeDeepLink" in body
     version = json.loads((SHELL / RULES["versionFile"]).read_text(encoding="utf-8"))
