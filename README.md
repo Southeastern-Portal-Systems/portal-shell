@@ -11,18 +11,37 @@ This project currently ships the shell plus one neutral `example` pack (an `Upda
 list/detail module). Backend pipeline endpoints are a separate deliverable; the shell
 consumes `/v1/*` contracts and fails closed when they are unavailable.
 
+**For prospective clients:** this repository is a working proof of concept you can inspect
+and run locally. It shows the front end, security posture, and packaging model of a custom
+single-tenant client portal before a production build adds your branding, backend, and
+data.
+
 **At a glance:** Zero runtime dependencies · Vanilla HTML/CSS/ES modules · Python 3.12+
 stdlib tooling · 37 Python + 22 Node tests · strict CSP · MIT license
 
-**Status:** Initial public release (`v0.1.0`). The shell, packaging boundary, example pack,
-and test suites are complete. The backend pipeline/API and a real first niche pack are
-future phases.
+**Status:** Public proof-of-concept release (`v0.1.0`). The shell, packaging boundary,
+example pack, and test suites are complete. A production portal adds the customer-owned
+backend/API, tailored content pack, and deployment.
 
 ![Portal Shell example detail view using the generic Updates pack and synthetic demo data](docs/images/shell-detail.png)
 
 *The shell rendered from the generic `packs/example` Updates module through the local
 `--demo` fixture. Synthetic demo data only; no customer data or private pack assets are
 included.*
+
+## What this gives a client portal
+
+- **Branded, installable PWA:** your name, colors, icons, and copy, with an app manifest,
+  generated service worker, and standalone install support.
+- **Focused workflow:** responsive list/filter/detail views, saved UI preferences, dark and
+  light themes, deep-linkable items, and clear sign-in/offline/error states.
+- **Security defaults built in:** strict content security policy, text-only DOM rendering,
+  validated links and images, and same-origin-only `/v1/*` API calls.
+- **Customer-owned deployment:** no CDN, no third-party runtime dependencies, no shared
+  builder accounts, and no vendor lock-in; the client owns the domain, backend, data, and
+  secrets.
+- **Pack-based extensibility:** add or tailor business modules against a small documented
+  contract without coupling the shell to any one industry.
 
 ## What it demonstrates
 
@@ -208,13 +227,31 @@ Keep vertical-private prompts, sources, safety rules, and assets out of `packs/e
 any client pack. If a private module later proves generically useful, re-author a sanitized
 generic module.
 
-## Current scope and next steps
+## Proof-of-concept scope and production path
 
-- Supported slots: `nav`, `filters`, `list`, `detail`, `refresh`.
-- No multi-tenant control plane, billing, or shared production services; each client bundle
-  runs in the customer's own deployment and accounts.
-- The backend pipeline/API implementation and a real first niche pack are the next build
-  phases; the shell deliberately has no vertical assumptions.
+This repository is the reusable front end proof of concept. It deliberately ships without
+a live backend, real customer data, or a vertical-specific pack so it can be inspected and
+run safely on a laptop.
+
+**Included in this proof of concept**
+
+- The niche-free shell, fail-closed module registry, safe DOM layer, same-origin transport,
+  and generated service worker.
+- The allowlist packager, private-pack boundary, output scanning, generic `packs/example`
+  pack, and loopback preview server with a synthetic demo fixture.
+- Python and Node test suites plus CI checks.
+
+**Added in a production build**
+
+- Customer-owned backend/API implementing the `/v1/*` contracts, authentication, database,
+  and data ingestion, deployed with the client's own domain, accounts, secrets, and
+  backups.
+- Branding, icons, copy, and one or more tailored niche packs for the client's workflows.
+- Deployment, monitoring, backups, onboarding, and handoff in the client's environment.
+
+No multi-tenant control plane, billing, or shared production service is included; each
+client bundle runs in the customer's own deployment and accounts. The shell deliberately
+has no vertical assumptions.
 
 ## License
 
