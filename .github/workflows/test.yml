@@ -55,3 +55,57 @@ jobs:
 
       - name: Build example client
         run: python tools/build_client.py --pack packs/example --out dist/example
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # The shell itself has no runtime dependencies (requirements.txt is
+      # stdlib-only by design), so audit the dev requirements that CI installs.
+      - name: Install pip-audit
+        run: python -m pip install --disable-pip-version-check pip-audit
+
+      - name: Audit dev requirements
+        run: python -m pip_audit -r requirements-dev.txt --progress-spinner off
+
+  gitleaks:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Full history so --log-opts=--all scans every commit, not just HEAD.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The pinned gitleaks CLI instead of gitleaks/gitleaks-action: the action
+      # requires an organization license key and this repo belongs to an org.
+      # The 8.30.1 linux_x64 SHA-256 is taken from the release's published
+      # checksums.txt (verified 2026-12-24) and checked before use.
+      - name: Install gitleaks (pinned, checksum-verified)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          set -euo pipefail
+          url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tmp="${RUNNER_TEMP}/gitleaks"
+          mkdir -p "$tmp"
+          curl -sSfL "$url" -o "${tmp}/gitleaks.tar.gz"
+          ( cd "$tmp" && echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict - )
+          tar -xzf "${tmp}/gitleaks.tar.gz" -C "$tmp" gitleaks
+          "${tmp}/gitleaks" version
+
+      - name: gitleaks (full history)
+        run: |
+          "${RUNNER_TEMP}/gitleaks/gitleaks" git . --log-opts=--all --redact --no-banner --exit-code 1
